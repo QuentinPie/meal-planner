@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Planificateur de repas hebdomadaire — Organisez vos repas et générez votre liste de courses automatiquement.">
+  <title>🍽️ Meal Planner — Planificateur de Repas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="app-logo">
+      <span class="app-logo-icon">🍽️</span>
+      <div>
+        <div class="app-title">Meal Planner</div>
+        <div class="app-subtitle">Planificateur de repas hebdomadaire</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="App.importData()" title="Importer des données">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="btn-icon" onclick="App.exportData()" title="Exporter les données">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Navigation ===== -->
+  <nav class="app-nav" id="main-nav">
+    <button class="nav-btn active" data-view="planner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Planning
+    </button>
+    <button class="nav-btn" data-view="recipes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Recettes
+    </button>
+    <button class="nav-btn" data-view="shopping">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Courses
+    </button>
+  </nav>
+
+  <!-- ================= VIEW: Planning ================= -->
+  <section class="view active" id="view-planner">
+    <div class="view-header">
+      <h1 class="view-title">📅 Planning de la semaine</h1>
+      <div class="week-navigation">
+        <div class="week-nav-arrows">
+          <button class="week-nav-btn" id="prev-week" title="Semaine précédente">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15,18 9,12 15,6"/></svg>
+          </button>
+          <button class="week-nav-btn" id="next-week" title="Semaine suivante">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+          </button>
+        </div>
+        <span id="week-label">—</span>
+        <button id="today-week">Aujourd'hui</button>
+      </div>
+    </div>
+    <div id="planner-grid"></div>
+  </section>
+
+  <!-- ================= VIEW: Recettes ================= -->
+  <section class="view" id="view-recipes">
+    <div class="view-header">
+      <h1 class="view-title">📖 Mes recettes</h1>
+      <button class="btn btn-primary" onclick="Recipes.openAddForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouvelle recette
+      </button>
+    </div>
+
+    <div class="recipes-toolbar">
+      <div class="search-input-wrapper">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="recipe-search" placeholder="Rechercher une recette...">
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">Toutes</button>
+        <button class="filter-btn" data-filter="breakfast">☀️ Matin</button>
+        <button class="filter-btn" data-filter="lunch">🌤️ Midi</button>
+        <button class="filter-btn" data-filter="dinner">🌙 Soir</button>
+      </div>
+    </div>
+
+    <div id="recipes-grid"></div>
+  </section>
+
+  <!-- ================= VIEW: Courses ================= -->
+  <section class="view" id="view-shopping">
+    <div class="view-header">
+      <div class="shopping-header-left">
+        <h1 class="view-title">🛒 Liste de courses</h1>
+        <span id="shopping-week-label">—</span>
+      </div>
+      <div class="shopping-header-right">
+        <button class="btn btn-secondary" onclick="Shopping.uncheckAll()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Décocher tout
+        </button>
+        <button class="btn btn-primary" onclick="Shopping.printList()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copier la liste
+        </button>
+      </div>
+    </div>
+
+    <div class="shopping-progress">
+      <div class="shopping-progress-bar-bg">
+        <div id="shopping-progress-bar"></div>
+      </div>
+      <div class="shopping-progress-row">
+        <span id="shopping-progress-text">Aucun ingrédient</span>
+        <span id="shopping-total-price" class="shopping-total-price" style="display:none;"></span>
+      </div>
+    </div>
+
+    <div id="shopping-list"></div>
+  </section>
+
+</div>
+
+<!-- ===== MODAL: Détail Recette ===== -->
+<div class="modal-overlay" id="recipe-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Détail de la recette</h2>
+      <button class="modal-close" onclick="Recipes.closeDetail()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="recipe-detail-content"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL: Formulaire Recette ===== -->
+<div class="modal-overlay" id="recipe-form-modal">
+  <div class="modal" style="max-width: 700px;">
+    <div class="modal-header">
+      <h2 id="form-modal-title">Nouvelle recette</h2>
+      <button class="modal-close" onclick="Recipes.closeForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="recipe-form" data-edit-id="">
+        <div class="form-group">
+          <label for="form-name">Nom de la recette</label>
+          <input type="text" id="form-name" placeholder="Ex: Poulet rôti aux herbes" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-category">Catégorie</label>
+            <select id="form-category">
+              <option value="breakfast">☀️ Petit-déjeuner</option>
+              <option value="lunch" selected>🌤️ Déjeuner</option>
+              <option value="dinner">🌙 Dîner</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-preptime">Temps de préparation (min)</label>
+            <input type="number" id="form-preptime" min="1" max="999" value="30">
+          </div>
+          <div class="form-group">
+            <label for="form-servings">Portions</label>
+            <input type="number" id="form-servings" min="1" max="20" value="2">
+          </div>
+        </div>
+
+        <div class="form-ingredients-header">
+          <h4>Ingrédients</h4>
+          <button type="button" class="btn btn-secondary" onclick="Recipes.addFormIngredient()" style="padding: 6px 12px; font-size: 0.75rem;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Ajouter
+          </button>
+        </div>
+
+        <div id="form-ingredients-list"></div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="Recipes.closeForm()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: Sélection Recette pour Planning ===== -->
+<div class="modal-overlay" id="recipe-picker-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="picker-title">Choisir une recette</h2>
+      <button class="modal-close" onclick="Planner.closePicker()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="picker-search" id="picker-search" placeholder="Rechercher une recette...">
+      <div id="picker-recipes-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notifications -->
+<div id="toast-container"></div>
+
+<!-- Scripts (order matters: data → storage → recipes → planner → shopping → app) -->
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/shopping.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
